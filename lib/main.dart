@@ -6,6 +6,9 @@ import 'login_screen.dart';
 import 'settings_screen.dart';
 import 'add_report_screen.dart'; // Mahasiswa 2 file (pastikan ada)
 import 'db_helper.dart';
+import 'dashboard_screen.dart';
+import 'detail_report_screen.dart';
+import 'edit_report_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,6 +52,9 @@ class _MyAppState extends ConsumerState<MyApp> {
         '/home': (context) => HomeSimple(),
         '/settings': (context) => const SettingsScreen(),
         '/add_report': (context) => AddReportScreen(), // mahasiswa 2
+        '/dashboard': (context) => DashboardScreen(),
+        '/detail': (context) => DetailReportScreen(),
+        '/edit': (context) => EditReportScreen(),
       },
       home: userEmail == null ? const LoginScreen() : HomeSimple(),
     );
@@ -78,6 +84,12 @@ class HomeSimple extends ConsumerWidget {
               icon: const Icon(Icons.settings),
               label: const Text('Settings'),
               onPressed: () => Navigator.pushNamed(context, '/settings'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              icon: Icon(Icons.dashboard),
+              label: Text('Lihat Dashboard'),
+              onPressed: () => Navigator.pushNamed(context, '/dashboard'),
             ),
           ],
         ),

@@ -1,10 +1,9 @@
-// lib/login_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Provider untuk session email saja
+// Provider untuk session email
 final authProvider = StateNotifierProvider<AuthNotifier, String?>((ref) {
   return AuthNotifier();
 });
@@ -20,7 +19,7 @@ class AuthNotifier extends StateNotifier<String?> {
   Future<void> login(String email, String password) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_email', email);
-    await prefs.setString('user_password', password); // simpan password sederhana
+    await prefs.setString('user_password', password);
     state = email;
   }
 
@@ -71,10 +70,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     setState(() => _isLoading = true);
-
-    // Simpan login (tanpa Firebase Auth)
     await ref.read(authProvider.notifier).login(email, password);
-
     setState(() => _isLoading = false);
 
     Navigator.pushReplacementNamed(context, '/home');
@@ -89,56 +85,160 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('EcoPatrol - Login')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Card(
-            elevation: 6,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Masuk dengan Email & Password',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      extendBodyBehindAppBar: true,
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFF2ECC71),
+              Color(0xFF27AE60),
+              Color(0xFF1ABC9C),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 40),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // LOGO / TITLE
+                const Icon(
+                  Icons.eco,
+                  size: 70,
+                  color: Colors.white,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  "EcoPatrol",
+                  style: TextStyle(
+                    fontSize: 38,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                    color: Colors.white,
                   ),
-                  const SizedBox(height: 10),
-
-                  // EMAIL
-                  TextField(
-                    controller: _emailController,
-                    decoration: const InputDecoration(labelText: 'Email'),
-                    keyboardType: TextInputType.emailAddress,
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  "Aplikasi Pelaporan Lingkungan",
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
                   ),
-                  const SizedBox(height: 12),
+                ),
 
-                  // PASSWORD
-                  TextField(
-                    controller: _passwordController,
-                    obscureText: _obscure,
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      suffixIcon: IconButton(
-                        icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
-                        onPressed: () {
-                          setState(() => _obscure = !_obscure);
-                        },
+                const SizedBox(height: 40),
+
+                // LOGIN CARD
+                Container(
+                  padding: const EdgeInsets.all(26),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.12),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      )
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      // EMAIL
+                      TextField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: InputDecoration(
+                          prefixIcon:
+                          const Icon(Icons.person_outline),
+                          labelText: "Email / Username",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          filled: true,
+                          fillColor: Colors.grey.shade100,
+                        ),
                       ),
-                    ),
-                  ),
 
-                  const SizedBox(height: 20),
+                      const SizedBox(height: 18),
 
-                  _isLoading
-                      ? const CircularProgressIndicator()
-                      : ElevatedButton(
-                    onPressed: _doLogin,
-                    child: const Text('Login'),
+                      // PASSWORD
+                      TextField(
+                        controller: _passwordController,
+                        obscureText: _obscure,
+                        decoration: InputDecoration(
+                          prefixIcon:
+                          const Icon(Icons.lock_outline),
+                          labelText: "Password",
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _obscure
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                _obscure = !_obscure;
+                              });
+                            },
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          filled: true,
+                          fillColor: Colors.grey.shade100,
+                        ),
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      // LOGIN BUTTON
+                      _isLoading
+                          ? const CircularProgressIndicator(
+                        color: Colors.green,
+                      )
+                          : SizedBox(
+                        width: double.infinity,
+                        height: 55,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                            const Color(0xFF0B6E4F),
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                              BorderRadius.circular(22),
+                            ),
+                          ),
+                          onPressed: _doLogin,
+                          child: const Text(
+                            'Masuk',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // FOOTER
+                const Text(
+                  "Dukung kota bersih & lingkungan sehat",
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
